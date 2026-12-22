@@ -16,6 +16,45 @@
 | 字典目录 | 预填电商示例数据 | 改为**空骨架登记区**(防止示例被 AI 当成项目事实引用) |
 | 规范引用 | 直接链到 00_通用规范 | 改为"项目约定"占位，接入时指向项目自有文档 |
 
+## 两种接入方式
+
+### 方式 A:npx 一键安装（需 Node ≥ 18）
+
+```bash
+# 在项目根目录
+npx github:doushaohu/vibe-coding-process-kit
+
+# 可选参数
+npx github:doushaohu/vibe-coding-process-kit --dry-run   # 预览,不写入
+npx github:doushaohu/vibe-coding-process-kit --minimal   # 只装 CLAUDE.md
+```
+
+### 方式 B:作为 skill 安装（推荐,无需 Node,AI 自动填项目事实）
+
+把仓库的 `skill/vibe-init/` 整个目录复制到你的 skills 目录：
+
+```bash
+# 用户级(所有项目共用)
+cp -r skill/vibe-init ~/.claude/skills/vibe-init
+# 或项目级
+cp -r skill/vibe-init <项目>/.claude/skills/vibe-init
+```
+
+然后在**任意项目**里对 AI 说：
+
+> 用 vibe-init 初始化这个项目
+
+AI 会：复制套件 → **扫描项目自动填充 CLAUDE.md §0**(技术栈/启动命令/迁移目录)→ 报告哪些项需要你手工补。
+
+### 方式 C:手动复制（无 Node、无 AI）
+
+```bash
+git clone https://github.com/doushaohu/vibe-coding-process-kit
+cp -r vibe-coding-process-kit/{CLAUDE.md,docs,.claude} <项目>/
+```
+
+---
+
 ## 接入任意项目（三步）
 
 1. 把本目录的 `CLAUDE.md`、`docs/`、`.claude/` 复制到项目根目录
