@@ -27,7 +27,7 @@ ls CLAUDE.md docs .claude 2>/dev/null  # 已有什么
 根据结果决定：
 - **无 CLAUDE.md** → 直接写入
 - **有 CLAUDE.md** → 询问用户（见第 2 步）
-- **有 docs/** → 套件 docs 装到 `docs/流程套件/docs/`，不碰项目已有文档
+- **有 docs/** → 套件文档平铺装到 `docs/` 下,与项目已有文档并存;同名文件跳过并列明,不覆盖
 - **有 .claude/skills/** → 只补充缺失的 workflow-* 目录，不覆盖同名非套件 skill
 
 ### 第 2 步：合并策略（仅当 CLAUDE.md 已存在）
