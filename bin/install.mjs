@@ -114,7 +114,7 @@ if (!DRY) {
   }
   log(`✓ ${skillFiles.length} 个 skill 文件写入 .claude/skills/`);
 
-  // 4. 已有 docs 的项目:提示 CLAUDE.md §0 的文档主目录语境
+  // 4. 已有 docs 的项目:提示协作规则 §0 的文档主目录语境
   if (hasDocs && claudeMode !== 'skip') {
     const rootClaude = claudeMode === 'rename' ? 'CLAUDE.rules.md' : 'CLAUDE.md';
     const p = path.join(CWD, rootClaude);
