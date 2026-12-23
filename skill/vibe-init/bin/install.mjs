@@ -23,7 +23,7 @@ const question = q => new Promise(res => {
 const copyList = [];
 function walk(dir) {
   for (const name of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (name.name === '.git' || name.name === 'bin' || name.name === 'node_modules') continue;
+    if (name.name === '.git' || name.name === 'bin' || name.name === 'node_modules' || name.name === 'skill') continue;
     const full = path.join(dir, name.name);
     if (name.isDirectory()) walk(full);
     else copyList.push(full);
@@ -73,20 +73,22 @@ if (!DRY) {
     log('- 跳过 CLAUDE.md');
   }
 
-  // 2. docs → docs/流程套件/ 子目录合并,避免覆盖项目已有 docs
+  // 2. docs → 套件文档平铺到 docs/(原作者设计;已有 docs 时逐文件检查,同名文件跳过并提示)
   if (MINIMAL) {
     log('--minimal: 只装 CLAUDE.md,跳过 docs 和 skills');
   } else {
-  const docsDst = hasDocs ? path.join(CWD, 'docs', '流程套件', 'docs') : path.join(CWD, 'docs');
+  const docsDst = path.join(CWD, 'docs');
+  let skipped = [];
   for (const f of docFiles) {
     let r = path.relative(SRC, f);
-    // docsDst 已是套件 docs 的目标位置,剥掉相对路径里的顶层 docs/,避免双层
+    // 剥掉相对路径里的顶层 docs/,平铺到项目 docs/
     if (r.startsWith('docs' + path.sep)) r = r.slice('docs/'.length);
     const dst = path.join(docsDst, r);
+    if (fs.existsSync(dst)) { skipped.push(r); continue; }
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(f, dst);
   }
-  log(`✓ 流程文档写入 ${rel(docsDst)}${hasDocs ? '(子目录,未动你已有 docs)' : ''}`);
+  log(`✓ 流程文档写入 ${rel(docsDst)}${skipped.length ? `(跳过 ${skipped.length} 个同名已有文件: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ' ...' : ''})` : ''}`);
 
   // 3. skills → 项目级 .claude/skills/
   for (const f of skillFiles) {
@@ -97,25 +99,18 @@ if (!DRY) {
   }
   log(`✓ ${skillFiles.length} 个 skill 文件写入 .claude/skills/`);
 
-  // 4. docs 路径适配:套件内部引用 "docs/xxx" —— 装到子目录时需要改写
-  //    (仅当装进子目录时,把文档内 docs/ 引用改为 docs/流程套件/)
-  if (hasDocs) {
+  // 4. 已有 docs 的项目:提示 CLAUDE.md §0 的文档主目录语境
+  if (hasDocs && claudeMode !== 'skip') {
     const rootClaude = claudeMode === 'rename' ? 'CLAUDE.rules.md' : 'CLAUDE.md';
-    for (const f of docFiles) {
-      let r = path.relative(SRC, f);
-      if (r.startsWith('docs' + path.sep)) r = r.slice('docs/'.length);
-      const dst = path.join(docsDst, r);
-      let t = fs.readFileSync(dst, 'utf-8');
-      // 只改写指向套件自身目录的引用(docs/01_ ... docs/90_ ... docs/索引 等),不动 docs/项目约定
-      t = t.replace(/docs\/(0[1-9]|1[0-2]|90|20)_([^)\s`]*?)\//g, 'docs/流程套件/docs/$1_$2/');
-      t = t.replace(/docs\/(索引|文档更新日志)\.md/g, 'docs/流程套件/docs/$1.md');
-      // 指向项目根协作规则的链接:按文件实际所在深度计算相对路径
-      // dst 位于 <CWD>/docs/流程套件/docs/<r 的目录部分>/,到 CWD 的层数 = 目录段数 + 3
-      const depth = path.relative(CWD, path.dirname(dst)).split(path.sep).length;
-      t = t.replace(/(\.\.\/)+CLAUDE\.md/g, '../'.repeat(depth) + rootClaude);
-      fs.writeFileSync(dst, t);
+    const p = path.join(CWD, rootClaude);
+    let t = fs.readFileSync(p, 'utf-8');
+    if (!t.includes('注意:项目 docs/ 下可能并存项目自有文档')) {
+      t = t.replace(
+        '- **文档主目录**：`docs/`',
+        '- **文档主目录**：`docs/`（注意:项目 docs/ 下可能并存项目自有文档,归档时放到套件对应目录,不要混放）'
+      );
+      fs.writeFileSync(p, t);
     }
-    log('✓ 套件内部 docs 路径已适配子目录结构');
   }
   }
 }
