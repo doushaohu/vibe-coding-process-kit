@@ -58,7 +58,7 @@ cp -r vibe-coding-process-kit/{CLAUDE.md,docs,.claude} <项目>/
 ## 接入任意项目（三步）
 
 1. 把本目录的 `CLAUDE.md`、`docs/`、`.claude/` 复制到项目根目录
-   （项目已有 CLAUDE.md 时，把本套件的改名 `CLAUDE_流程.md`，并在原文件顶部加一行引用）
+   （项目已有 CLAUDE.md 时，把本套件的改名 `CLAUDE.rules.md`，并在原文件顶部加规则继承声明，两层规则都须遵守）
 2. 补 `CLAUDE.md` §0：技术栈、运行命令、迁移目录等**项目事实**（可用 Claude Code `/init` 先生成再合并）
 3. 确认项目有自己的**代码风格约定**（CLAUDE.md 或 linter 配置）——本套件工作流中提到"项目约定"时即指它
 

@@ -50,7 +50,7 @@ log('');
 // ---- CLAUDE.md 合并策略 ----
 let claudeMode = 'write';
 if (hasClaudeMd) {
-  const a = await question('项目已有 CLAUDE.md,如何处理?\n  [1] 套件另存为 CLAUDE_流程.md,并在你现有文件顶部加一行引用(推荐)\n  [2] 跳过 CLAUDE.md,只装流程文档和 skills\n  [3] 覆盖(不推荐,会丢你现有内容)\n选择 [1/2/3,默认1]: ');
+  const a = await question('项目已有 CLAUDE.md,如何处理?\n  [1] 套件规则另存为 CLAUDE.rules.md,并在你现有文件顶部加规则继承声明(推荐)\n  [2] 跳过 CLAUDE.md,只装流程文档和 skills\n  [3] 覆盖(不推荐,会丢你现有内容)\n选择 [1/2/3,默认1]: ');
   claudeMode = a === '2' ? 'skip' : a === '3' ? 'overwrite' : 'rename';
 }
 
@@ -60,14 +60,14 @@ if (!DRY) {
     fs.copyFileSync(claudemdSrc, path.join(CWD, 'CLAUDE.md'));
     log('✓ 写入 CLAUDE.md');
   } else if (claudeMode === 'rename') {
-    const dst = path.join(CWD, 'CLAUDE_流程.md');
+    const dst = path.join(CWD, 'CLAUDE.rules.md');
     fs.copyFileSync(claudemdSrc, dst);
-    log('✓ 套件纲领另存为 CLAUDE_流程.md');
+    log('✓ 套件协作规则另存为 CLAUDE.rules.md');
     const main = path.join(CWD, 'CLAUDE.md');
     let cur = fs.readFileSync(main, 'utf-8');
-    if (!cur.includes('CLAUDE_流程.md')) {
-      fs.writeFileSync(main, '> 本项目协作流程纲领见 ./CLAUDE_流程.md(任务定级/工作流路由/铁律)\n\n' + cur);
-      log('✓ 已在你现有 CLAUDE.md 顶部加引用行');
+    if (!cur.includes('CLAUDE.rules.md')) {
+      fs.writeFileSync(main, '> 本项目协作规则分两层:@./CLAUDE.rules.md(流程规则:任务分级/工作流路由/铁律/红线)与本文件(项目事实与约定)。执行任何任务前两层都要遵守。\n\n' + cur);
+      log('✓ 已在你现有 CLAUDE.md 顶部加规则继承声明');
     }
   } else {
     log('- 跳过 CLAUDE.md');
@@ -100,7 +100,7 @@ if (!DRY) {
   // 4. docs 路径适配:套件内部引用 "docs/xxx" —— 装到子目录时需要改写
   //    (仅当装进子目录时,把文档内 docs/ 引用改为 docs/流程套件/)
   if (hasDocs) {
-    const rootClaude = claudeMode === 'rename' ? 'CLAUDE_流程.md' : 'CLAUDE.md';
+    const rootClaude = claudeMode === 'rename' ? 'CLAUDE.rules.md' : 'CLAUDE.md';
     for (const f of docFiles) {
       let r = path.relative(SRC, f);
       if (r.startsWith('docs' + path.sep)) r = r.slice('docs/'.length);
@@ -109,7 +109,7 @@ if (!DRY) {
       // 只改写指向套件自身目录的引用(docs/01_ ... docs/90_ ... docs/索引 等),不动 docs/项目约定
       t = t.replace(/docs\/(0[1-9]|1[0-2]|90|20)_([^)\s`]*?)\//g, 'docs/流程套件/docs/$1_$2/');
       t = t.replace(/docs\/(索引|文档更新日志)\.md/g, 'docs/流程套件/docs/$1.md');
-      // 指向项目根纲领的链接:按文件实际所在深度计算相对路径
+      // 指向项目根协作规则的链接:按文件实际所在深度计算相对路径
       // dst 位于 <CWD>/docs/流程套件/docs/<r 的目录部分>/,到 CWD 的层数 = 目录段数 + 3
       const depth = path.relative(CWD, path.dirname(dst)).split(path.sep).length;
       t = t.replace(/(\.\.\/)+CLAUDE\.md/g, '../'.repeat(depth) + rootClaude);
@@ -122,7 +122,7 @@ if (!DRY) {
 
 console.log(`
 === 完成!下一步(必须做) ===
-1. 填 CLAUDE${claudeMode === 'rename' ? '_流程' : ''}.md 第 0 节:技术栈/运行命令/迁移目录等项目事实
+1. 填 CLAUDE${claudeMode === 'rename' ? '.rules' : ''}.md 第 0 节:技术栈/运行命令/迁移目录等项目事实
 2. 确认项目有代码风格约定(CLAUDE.md 或 linter 配置)
 3. 验证:对 AI 说"做个 xxx 功能",应先定级→列澄清→出方案等确认,而不是直接开写
 ${DRY ? '\n(本次为 --dry-run 预览,未写入任何文件)' : ''}`);

@@ -10,7 +10,7 @@ description: 用户说"初始化项目流程 / 接入流程规范 / 装上这套
 ## 资产位置
 
 本 skill 目录下 `assets/` 含三个顶层项：
-- `assets/CLAUDE.md` — 协作纲领（任务分级 / 工作流路由 / 铁律 / 红线）
+- `assets/CLAUDE.md` — 协作规则（任务分级 / 工作流路由 / 铁律 / 红线）
 - `assets/docs/` — 33 个文档（工作流 100~106、模板、自检清单、避坑指南、字典空骨架）
 - `assets/.claude/skills/` — 7 个工作流触发器 skill
 
@@ -36,7 +36,7 @@ ls CLAUDE.md docs .claude 2>/dev/null  # 已有什么
 
 ```
 项目已有 CLAUDE.md,如何接入?
-  [1] 套件纲领另存为 CLAUDE_流程.md,并在现有 CLAUDE.md 顶部加一行引用  ← 推荐
+  [1] 套件规则另存为 CLAUDE.rules.md,并在现有 CLAUDE.md 顶部加规则继承声明(两层都须遵守)  ← 推荐
   [2] 跳过 CLAUDE.md,只装流程文档和 skills
   [3] 覆盖现有内容(会丢失)
 ```
@@ -72,11 +72,19 @@ node <本 skill 目录>/bin/install.mjs --minimal           # 只装 CLAUDE.md
 - 填完向用户报告：填了哪几项、哪几项没找到需要人工补
 - 若项目有 `.claude/CLAUDE.md` 或 `.cursorrules` 等既有约定文件，在 §0 里指明"项目约定见 xxx"
 
+### 第 5 步补充：合并场景的引用行（策略 1 时执行）
+
+在项目现有 CLAUDE.md **顶部**插入(不是普通"参见",是继承声明):
+
+```
+> 本项目协作规则分两层:@./CLAUDE.rules.md(流程规则:任务分级/工作流路由/铁律/红线)与本文件(项目事实与约定)。执行任何任务前两层都要遵守。
+```
+
 ### 第 5 步：路径适配（仅当装进子目录）
 
 若 docs 被装进 `docs/流程套件/docs/`，把套件文档内指向套件自身目录的引用改写为子目录形式：
 - `docs/01_需求分析/` → `docs/流程套件/docs/01_需求分析/`
-- `../../CLAUDE.md` → `../../../../CLAUDE_流程.md`（或 `CLAUDE.md`，按第 2 步策略）
+- `../../CLAUDE.md` → `../../../../CLAUDE.rules.md`（或 `CLAUDE.md`，按第 2 步策略）
 
 ### 第 6 步：验证与告知
 
@@ -104,4 +112,4 @@ ls .claude/skills/workflow-*/SKILL.md | wc -l   # 应为 7
 
 ## 卸载
 
-删除以下即可,无残留:项目根的 `CLAUDE.md`(或 `CLAUDE_流程.md`)、`docs/流程套件/`(或套件 docs 内容)、`.claude/skills/workflow-*`。
+删除以下即可,无残留:项目根的 `CLAUDE.md`(或 `CLAUDE.rules.md`)、`docs/流程套件/`(或套件 docs 内容)、`.claude/skills/workflow-*`。
