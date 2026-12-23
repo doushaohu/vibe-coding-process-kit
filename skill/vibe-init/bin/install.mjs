@@ -49,9 +49,22 @@ log('');
 
 // ---- CLAUDE.md 合并策略 ----
 let claudeMode = 'write';
+const rulesPath = path.join(CWD, 'CLAUDE.rules.md');
+const rulesExists = fs.existsSync(rulesPath);
 if (hasClaudeMd) {
-  const a = await question('项目已有 CLAUDE.md,如何处理?\n  [1] 套件规则另存为 CLAUDE.rules.md,并在你现有文件顶部加规则继承声明(推荐)\n  [2] 跳过 CLAUDE.md,只装流程文档和 skills\n  [3] 覆盖(不推荐,会丢你现有内容)\n选择 [1/2/3,默认1]: ');
-  claudeMode = a === '2' ? 'skip' : a === '3' ? 'overwrite' : 'rename';
+  let q = '项目已有 CLAUDE.md,如何处理?\n  [1] 套件规则另存为 CLAUDE.rules.md,并在你现有文件顶部加规则继承声明(推荐)\n  [2] 跳过 CLAUDE.md,只装流程文档和 skills\n  [3] 覆盖(不推荐,会丢你现有内容)';
+  if (rulesExists) {
+    q += '\n  ⚠ 检测到已有 CLAUDE.rules.md:重装会覆盖它,你在 §0 填写的项目事实将丢失';
+    q += '\n  [4] 保留现有 CLAUDE.rules.md 不动,只更新文档和 skills(升级推荐)';
+  }
+  q += '\n选择 [1/2/3' + (rulesExists ? '/4' : '') + ',默认1]: ';
+  const a = await question(q);
+  if (rulesExists && a === '4') claudeMode = 'keep';
+  else claudeMode = a === '2' ? 'skip' : a === '3' ? 'overwrite' : 'rename';
+} else if (rulesExists && !MINIMAL) {
+  // 无 CLAUDE.md 但有 rules(上次以策略2安装过):默认保留,除非用户显式覆盖
+  const a = await question('检测到已有 CLAUDE.rules.md(无 CLAUDE.md)。\n  [回车] 保留现有文件,只更新文档和 skills(升级推荐)\n  [1] 覆盖为套件最新模板(§0 定制会丢失)\n选择: ');
+  claudeMode = a === '1' ? 'write' : 'keep';
 }
 
 if (!DRY) {
@@ -59,6 +72,8 @@ if (!DRY) {
   if (claudeMode === 'write' || claudeMode === 'overwrite') {
     fs.copyFileSync(claudemdSrc, path.join(CWD, 'CLAUDE.md'));
     log('✓ 写入 CLAUDE.md');
+  } else if (claudeMode === 'keep') {
+    log('- 保留现有 CLAUDE.rules.md(你的 §0 定制未动)');
   } else if (claudeMode === 'rename') {
     const dst = path.join(CWD, 'CLAUDE.rules.md');
     fs.copyFileSync(claudemdSrc, dst);
